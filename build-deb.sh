@@ -53,6 +53,7 @@ find "$STAGE/usr/share/minisatip/html" -type f -exec chmod 644 {} \;
 find "$STAGE/usr/share/minisatip/html" -type d -exec chmod 755 {} \;
 cp "$SRC/debian/minisatip.conf" "$STAGE/etc/minisatip.conf"
 cp "$SRC/debian/service"      "$STAGE/usr/lib/systemd/system/minisatip.service"
+sed -i 's|ExecStart=/usr/bin/minisatip -f |ExecStart=/usr/bin/minisatip -f -R /usr/share/minisatip/html |' "$STAGE/usr/lib/systemd/system/minisatip.service"
 cp "$SRC/debian/minisatip.path" "$STAGE/usr/lib/systemd/system/minisatip.path"
 chmod 644 "$STAGE/etc/minisatip.conf" \
           "$STAGE/usr/lib/systemd/system/minisatip.service" \
