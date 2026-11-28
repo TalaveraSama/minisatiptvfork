@@ -93,9 +93,9 @@ if [ "$1" = "configure" ]; then
         adduser --quiet --system --group --no-create-home \
             --home /var/lib/minisatip --shell /usr/sbin/nologin minisatip
     fi
-    mkdir -p /var/lib/minisatip
-    chown -R minisatip:minisatip /var/lib/minisatip
-    chmod 755 /var/lib/minisatip
+    mkdir -p /var/lib/minisatip /var/cache/minisatip
+    chown -R minisatip:minisatip /var/lib/minisatip /var/cache/minisatip
+    chmod 755 /var/lib/minisatip /var/cache/minisatip
 fi
 exit 0
 EOF
