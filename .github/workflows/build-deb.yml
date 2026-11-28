@@ -1,0 +1,44 @@
+name: Build minisatip .deb
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential cmake libssl-dev dpkg-dev fakeroot
+          gxx_major=$(g++ -dumpversion | cut -d. -f1)
+          if [ "$gxx_major" -lt 12 ]; then
+            echo "g++ $gxx_major too old for C++23; installing g++-13"
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common
+            sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+            sudo apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y g++-13 gcc-13
+            echo "CC=gcc-13" >> "$GITHUB_ENV"
+            echo "CXX=g++-13" >> "$GITHUB_ENV"
+            echo "LINKER_FLAGS=-static-libstdc++ -static-libgcc" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build .deb
+        run: bash ./build-deb.sh . /tmp/debs
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minisatip-${{ matrix.os }}
+          path: /tmp/debs/*.deb
+          if-no-files-found: error
