@@ -16,12 +16,13 @@ ARCH="amd64"
 PKG="minisatip"
 MAINTAINER="TalaveraSama <108017945+TalaveraSama@users.noreply.github.com>"
 
-BUILD="/root/minisatip-build"
-WORK="/root/pkgwork"
+WORKROOT="$(mktemp -d)"
+BUILD="$WORKROOT/build"
+WORK="$WORKROOT/pkgwork"
 STAGE="${WORK}/${PKG}_${VERSION}-${DEB_REVISION}_${ARCH}"
+trap 'rm -rf "$WORKROOT"' EXIT
 
 echo "=== [1/5] Building (CC=${CC:-default} CXX=${CXX:-default}) ==="
-rm -rf "$BUILD" "$WORK"
 CMAKE_ARGS=(
   -DCMAKE_BUILD_TYPE=Release
   -DVERSION_STRING="$VERSION"
