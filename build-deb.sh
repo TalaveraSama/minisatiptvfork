@@ -97,6 +97,10 @@ if [ "$1" = "configure" ]; then
     mkdir -p /var/lib/minisatip /var/cache/minisatip
     chown -R minisatip:minisatip /var/lib/minisatip /var/cache/minisatip
     chmod 755 /var/lib/minisatip /var/cache/minisatip
+    # Access to /dev/dvb/* (root:video) for tuning DVB cards
+    if ! id -nG minisatip 2>/dev/null | grep -qw video; then
+        usermod -aG video minisatip
+    fi
 fi
 exit 0
 EOF
